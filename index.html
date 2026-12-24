@@ -104,6 +104,54 @@ async function load(){
 }
 function render(){
  $('hospitalCount').textContent=hospitals.length;$('doctorCount').textContent=doctors.length;$('caseCount').textContent=cases.length;
+ // Monthly TAVI case statistics
+const monthly = {};
+
+cases.forEach(c => {
+  if (!c.procedure_date) return;
+  const month = c.procedure_date.substring(0, 7);
+  monthly[month] = (monthly[month] || 0) + 1;
+});
+
+const months = Object.keys(monthly).sort().slice(-6);
+const maxMonthly = Math.max(1, ...months.map(m => monthly[m]));
+
+$('monthlyChart').innerHTML = months.length
+  ? months.map(m => `
+    <div style="margin:12px 0">
+      <div>${new Date(m + '-02').toLocaleDateString('en-IN', {
+        month: 'short', year: 'numeric'
+      })} — ${monthly[m]}</div>
+      <div style="background:#e5e7eb;height:12px;border-radius:8px">
+        <div style="background:#2563eb;width:${monthly[m] / maxMonthly * 100}%;height:12px;border-radius:8px"></div>
+      </div>
+    </div>
+  `).join('')
+  : 'No TAVI cases recorded yet.';
+
+// Hospital-wise TAVI case statistics
+const hospitalTotals = {};
+
+cases.forEach(c => {
+  const name = hospitalName(c.hospital_id) || 'Unknown hospital';
+  hospitalTotals[name] = (hospitalTotals[name] || 0) + 1;
+});
+
+const hospitalStats = Object.entries(hospitalTotals)
+  .sort((a, b) => b[1] - a[1]);
+
+const maxHospital = Math.max(1, ...hospitalStats.map(x => x[1]));
+
+$('hospitalChart').innerHTML = hospitalStats.length
+  ? hospitalStats.map(([name, count]) => `
+    <div style="margin:12px 0">
+      <div>${esc(name)} — ${count}</div>
+      <div style="background:#e5e7eb;height:12px;border-radius:8px">
+        <div style="background:#16a34a;width:${count / maxHospital * 100}%;height:12px;border-radius:8px"></div>
+      </div>
+    </div>
+  `).join('')
+  : 'No hospital-wise cases recorded yet.';
  $('hospitalRows').innerHTML=hospitals.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.area)}</td><td>${esc(x.hospital_type)}</td><td>${esc(x.contact_person)}</td><td><div class="actions"><button class="secondary" onclick="editHospital('${x.id}')">Edit</button><button class="danger" onclick="del('hospitals','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hospitals added yet.</td></tr>';
  $('doctorRows').innerHTML=doctors.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(x.speciality)}</td><td>${esc(x.contact)}</td><td><div class="actions"><button class="secondary" onclick="editDoctor('${x.id}')">Edit</button><button class="danger" onclick="del('doctors','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No doctors added yet.</td></tr>';
  $('caseRows').innerHTML=cases.map(x=>`<tr><td>${esc(x.case_reference)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7">No cases added yet.</td></tr>';
