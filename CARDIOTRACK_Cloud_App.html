@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CARDIOTRACK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f4f7fb}
+*{box-sizing:border-box}body{margin:0}header{background:#10243a;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:1px}header small{color:#bfd0df}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid #e1e7ef;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #15263b0a}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px;background:white}
+label{font-size:13px;font-weight:650;color:#405168}button{border:0;border-radius:8px;padding:10px 15px;background:#1769aa;color:white;cursor:pointer;font-weight:650}
+button.secondary{background:#e8eef5;color:#203247}button.danger{background:#b83232}button:disabled{opacity:.5;cursor:not-allowed}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav button{background:#e4ebf3;color:#294057}nav button.active{background:#1769aa;color:white}
+.stat{font-size:28px;font-weight:750;color:#1769aa}.muted{color:#64748b;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf3;vertical-align:top}th{color:#506176;background:#f8fafc}
+.tablewrap{overflow:auto}.actions{display:flex;gap:6px}.actions button{padding:6px 9px;font-size:12px}
+#message{margin:12px 0;padding:10px;border-radius:8px;display:none}#message.ok{display:block;background:#e8f7ee;color:#17633a}#message.err{display:block;background:#fff0f0;color:#9b2525}
+footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:600px){main{margin:14px auto}.panel{padding:15px}header{padding:15px}}
+</style></head>
+<body>
+<header><div><h1>CARDIOTRACK</h1><small>TAVI hospital, doctor & case management</small></div><button id="logout" class="secondary hidden">Sign out</button></header>
+<main>
+<div id="message"></div>
+<section id="login" class="panel" style="max-width:430px;margin:50px auto">
+<h2>Sign in</h2><p class="muted">Private access for your CARDIOTRACK account.</p>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email address">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn">Sign in</button>
+</section>
+<section id="app" class="hidden">
+<nav>
+<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="hospitals">Hospitals</button><button data-tab="doctors">Doctors</button><button data-tab="cases">TAVI Cases</button>
+</nav>
+<div id="dashboard" class="tab">
+<div class="grid">
+<div class="panel"><div class="muted">Hospitals</div><div id="hospitalCount" class="stat">0</div></div>
+<div class="panel"><div class="muted">Doctors</div><div id="doctorCount" class="stat">0</div></div>
+<div class="panel"><div class="muted">TAVI cases</div><div id="caseCount" class="stat">0</div></div>
+</div>
+<div class="panel"><h2>Welcome to CARDIOTRACK</h2><p>Use the sections above to maintain your hospital, doctor and TAVI case records. Records are stored in your Supabase cloud database.</p><p class="muted">Do not enter patient names, phone numbers, hospital numbers, dates of birth, scans or other identifiable patient information. Use a non-identifying case reference only.</p></div>
+</div>
+<div id="hospitals" class="tab hidden">
+<div class="panel"><h2>Hospital Master</h2><form id="hospitalForm"><input type="hidden" id="hospitalId">
+<div class="grid"><div><label>Hospital name *</label><input id="hospitalName" required></div><div><label>Area</label><input id="hospitalArea"></div><div><label>Hospital type</label><input id="hospitalType" placeholder="Government / Private / Trust"></div><div><label>Contact person</label><input id="hospitalContact"></div></div>
+<label>Address / notes</label><textarea id="hospitalNotes" rows="2"></textarea><button>Save hospital</button> <button type="button" class="secondary" id="cancelHospital">Clear</button></form></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Hospital</th><th>Area</th><th>Type</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="hospitalRows"></tbody></table></div></div>
+</div>
+<div id="doctors" class="tab hidden">
+<div class="panel"><h2>Doctor Master</h2><form id="doctorForm"><input type="hidden" id="doctorId">
+<div class="grid"><div><label>Doctor name *</label><input id="doctorName" required></div><div><label>Hospital *</label><select id="doctorHospital" required></select></div><div><label>Speciality</label><input id="doctorSpeciality" placeholder="Interventional Cardiologist"></div><div><label>Contact</label><input id="doctorContact"></div></div>
+<label>Notes</label><textarea id="doctorNotes" rows="2"></textarea><button>Save doctor</button> <button type="button" class="secondary" id="cancelDoctor">Clear</button></form></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Doctor</th><th>Hospital</th><th>Speciality</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="doctorRows"></tbody></table></div></div>
+</div>
+<div id="cases" class="tab hidden">
+<div class="panel"><h2>TAVI Case Management</h2><form id="caseForm"><input type="hidden" id="caseId">
+<div class="grid"><div><label>Case reference *</label><input id="caseReference" required placeholder="Non-identifying reference"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div><label>Valve / device</label><input id="caseValve"></div><div><label>Access route</label><select id="caseAccess"><option value="">Select</option><option>Transfemoral</option><option>Transaxillary</option><option>Transcarotid</option><option>Other</option></select></div><div><label>Case status</label><select id="caseStatus"><option>Planned</option><option>Completed</option><option>Cancelled</option><option>Postponed</option></select></div><div><label>Outcome</label><input id="caseOutcome" placeholder="Brief non-identifying outcome"></div></div>
+<label>Notes</label><textarea id="caseNotes" rows="2"></textarea><button>Save case</button> <button type="button" class="secondary" id="cancelCase">Clear</button></form></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Valve / device</th><th>Status</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div></div>
+</div>
+</section>
+</main><footer>CARDIOTRACK · Private workspace · Keep patient information de-identified</footer>
+<script>
+const SUPABASE_URL = "https://hznntldrmgkicmjfoubt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_47AMrepzKUZqRhSVboWN4w_YzICTX2P";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let hospitals=[], doctors=[], cases=[];
+const $=id=>document.getElementById(id);
+function message(s,err=false){$('message').textContent=s;$('message').className=err?'err':'ok';$('message').style.display='block';setTimeout(()=>$('message').style.display='none',5000)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hospitalName(id){return hospitals.find(x=>x.id===id)?.name||'—'}
+function doctorName(id){return doctors.find(x=>x.id===id)?.name||'—'}
+async function load(){
+ const [h,d,c]=await Promise.all([sb.from('hospitals').select('*').order('name'),sb.from('doctors').select('*').order('name'),sb.from('tavi_cases').select('*').order('procedure_date',{ascending:false})]);
+ for(const r of [h,d,c])if(r.error)throw r.error;
+ hospitals=h.data||[];doctors=d.data||[];cases=c.data||[];render();
+}
+function render(){
+ $('hospitalCount').textContent=hospitals.length;$('doctorCount').textContent=doctors.length;$('caseCount').textContent=cases.length;
+ $('hospitalRows').innerHTML=hospitals.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.area)}</td><td>${esc(x.hospital_type)}</td><td>${esc(x.contact_person)}</td><td><div class="actions"><button class="secondary" onclick="editHospital('${x.id}')">Edit</button><button class="danger" onclick="del('hospitals','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hospitals added yet.</td></tr>';
+ $('doctorRows').innerHTML=doctors.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(x.speciality)}</td><td>${esc(x.contact)}</td><td><div class="actions"><button class="secondary" onclick="editDoctor('${x.id}')">Edit</button><button class="danger" onclick="del('doctors','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No doctors added yet.</td></tr>';
+ $('caseRows').innerHTML=cases.map(x=>`<tr><td>${esc(x.case_reference)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7">No cases added yet.</td></tr>';
+ const opts='<option value="">Select hospital</option>'+hospitals.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ $('doctorHospital').innerHTML=opts;$('caseHospital').innerHTML=opts;refreshDoctors();
+}
+function refreshDoctors(){const hid=$('caseHospital').value;const list=doctors.filter(x=>!hid||x.hospital_id===hid);$('caseDoctor').innerHTML='<option value="">Select doctor (optional)</option>'+list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
+$('caseHospital').addEventListener('change',refreshDoctors);
+function clearForm(id){$(id).reset();$(id.replace('Form','Id')).value=''}
+$('cancelHospital').onclick=()=>clearForm('hospitalForm');$('cancelDoctor').onclick=()=>clearForm('doctorForm');$('cancelCase').onclick=()=>clearForm('caseForm');
+$('hospitalForm').onsubmit=async e=>{e.preventDefault();await save('hospitals',$('hospitalId').value,{name:$('hospitalName').value.trim(),area:$('hospitalArea').value.trim(),hospital_type:$('hospitalType').value.trim(),contact_person:$('hospitalContact').value.trim(),address_notes:$('hospitalNotes').value.trim()});clearForm('hospitalForm')};
+$('doctorForm').onsubmit=async e=>{e.preventDefault();await save('doctors',$('doctorId').value,{name:$('doctorName').value.trim(),hospital_id:$('doctorHospital').value,speciality:$('doctorSpeciality').value.trim(),contact:$('doctorContact').value.trim(),notes:$('doctorNotes').value.trim()});clearForm('doctorForm')};
+$('caseForm').onsubmit=async e=>{e.preventDefault();await save('tavi_cases',$('caseId').value,{case_reference:$('caseReference').value.trim(),procedure_date:$('caseDate').value||null,hospital_id:$('caseHospital').value,doctor_id:$('caseDoctor').value||null,valve_device:$('caseValve').value.trim(),access_route:$('caseAccess').value,case_status:$('caseStatus').value,outcome:$('caseOutcome').value.trim(),notes:$('caseNotes').value.trim()});clearForm('caseForm')};
+async function save(table,id,data){try{let q=sb.from(table);let r;if(id){r=await q.update(data).eq('id',id)}else{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in again.');r=await q.insert({...data,user_id:user.id})}if(r.error)throw r.error;message('Saved successfully.');await load()}catch(e){message(e.message||'Could not save record.',true)}}
+window.del=async(table,id)=>{if(!confirm('Delete this record? This cannot be undone.'))return;try{const r=await sb.from(table).delete().eq('id',id);if(r.error)throw r.error;message('Record deleted.');await load()}catch(e){message(e.message,true)}};
+window.editHospital=id=>{const x=hospitals.find(v=>v.id===id);$('hospitalId').value=x.id;$('hospitalName').value=x.name||'';$('hospitalArea').value=x.area||'';$('hospitalType').value=x.hospital_type||'';$('hospitalContact').value=x.contact_person||'';$('hospitalNotes').value=x.address_notes||'';showTab('hospitals')};
+window.editDoctor=id=>{const x=doctors.find(v=>v.id===id);$('doctorId').value=x.id;$('doctorName').value=x.name||'';$('doctorHospital').value=x.hospital_id;$('doctorSpeciality').value=x.speciality||'';$('doctorContact').value=x.contact||'';$('doctorNotes').value=x.notes||'';showTab('doctors')};
+window.editCase=id=>{const x=cases.find(v=>v.id===id);$('caseId').value=x.id;$('caseReference').value=x.case_reference||'';$('caseDate').value=x.procedure_date||'';$('caseHospital').value=x.hospital_id;refreshDoctors();$('caseDoctor').value=x.doctor_id||'';$('caseValve').value=x.valve_device||'';$('caseAccess').value=x.access_route||'';$('caseStatus').value=x.case_status||'Planned';$('caseOutcome').value=x.outcome||'';$('caseNotes').value=x.notes||'';showTab('cases')};
+function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+async function session(){const {data:{session}}=await sb.auth.getSession();if(session){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');try{await load()}catch(e){message(e.message,true)}}}
+$('loginBtn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message(error.message,true);return}await session()};
+$('logout').onclick=async()=>{await sb.auth.signOut();$('app').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden')};
+sb.auth.onAuthStateChange((_event,session)=>{if(!session){$('app').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden')}});
+session();
+</script></body></html>
