@@ -36,11 +36,36 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 <button data-tab="dashboard" class="active">Dashboard</button><button data-tab="hospitals">Hospitals</button><button data-tab="doctors">Doctors</button><button data-tab="cases">TAVI Cases</button>
 </nav>
 <div id="dashboard" class="tab">
+
 <div class="grid">
-<div class="panel"><div class="muted">Hospitals</div><div id="hospitalCount" class="stat">0</div></div>
-<div class="panel"><div class="muted">Doctors</div><div id="doctorCount" class="stat">0</div></div>
-<div class="panel"><div class="muted">TAVI cases</div><div id="caseCount" class="stat">0</div></div>
+<div class="panel">
+<div class="muted">Hospitals</div>
+<div id="hospitalCount" class="stat">0</div>
 </div>
+
+<div class="panel">
+<div class="muted">Doctors</div>
+<div id="doctorCount" class="stat">0</div>
+</div>
+
+<div class="panel">
+<div class="muted">TAVI Cases</div>
+<div id="caseCount" class="stat">0</div>
+</div>
+</div>
+
+<div class="grid">
+<div class="panel">
+<h3>Monthly TAVI Cases</h3>
+<div id="monthlyChart">Loading statistics...</div>
+</div>
+
+<div class="panel">
+<h3>Hospital-wise TAVI Cases</h3>
+<div id="hospitalChart">Loading statistics...</div>
+</div>
+</div>
+
 </div>
 <div id="hospitals" class="tab hidden">
 <div class="panel"><h2>Hospital Master</h2><form id="hospitalForm"><input type="hidden" id="hospitalId">
