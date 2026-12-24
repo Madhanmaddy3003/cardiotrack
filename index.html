@@ -55,6 +55,54 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 </div>
 
 <div class="grid">
+ <div class="panel">
+<h3>Dashboard Filters</h3>
+
+<div class="grid">
+<div>
+<label>Year</label>
+<select id="filterYear">
+<option value="">All Years</option>
+</select>
+</div>
+
+<div>
+<label>Month</label>
+<select id="filterMonth">
+<option value="">All Months</option>
+<option value="01">January</option>
+<option value="02">February</option>
+<option value="03">March</option>
+<option value="04">April</option>
+<option value="05">May</option>
+<option value="06">June</option>
+<option value="07">July</option>
+<option value="08">August</option>
+<option value="09">September</option>
+<option value="10">October</option>
+<option value="11">November</option>
+<option value="12">December</option>
+</select>
+</div>
+
+<div>
+<label>Hospital</label>
+<select id="filterHospital">
+<option value="">All Hospitals</option>
+</select>
+</div>
+
+<div>
+<label>Valve Model</label>
+<select id="filterValve">
+<option value="">All Valve Models</option>
+<option value="Evolut Pro+">Evolut Pro+</option>
+<option value="Evolut FX">Evolut FX</option>
+<option value="Evolut FX+">Evolut FX+</option>
+</select>
+</div>
+</div>
+</div>
 <div class="panel">
 <h3>Monthly TAVI Cases</h3>
 <div id="monthlyChart">Loading statistics...</div>
@@ -124,60 +172,135 @@ async function load(){
  hospitals=h.data||[];doctors=d.data||[];cases=c.data||[];render();
 }
 function render(){
- $('hospitalCount').textContent=hospitals.length;$('doctorCount').textContent=doctors.length;$('caseCount').textContent=cases.length;
+
+ $('hospitalCount').textContent=hospitals.length;
+ $('doctorCount').textContent=doctors.length;
+
+ // Preserve current filter selections
+ const selectedYear=$('filterYear').value;
+ const selectedMonth=$('filterMonth').value;
+ const selectedHospital=$('filterHospital').value;
+ const selectedValve=$('filterValve').value;
+
+ // Populate year filter
+ const years=[...new Set(cases
+   .filter(c=>c.procedure_date)
+   .map(c=>c.procedure_date.substring(0,4))
+ )].sort().reverse();
+
+ $('filterYear').innerHTML='<option value="">All Years</option>'+
+ years.map(y=>`<option value="${y}">${y}</option>`).join('');
+
+ $('filterYear').value=years.includes(selectedYear)?selectedYear:'';
+
+ // Populate hospital filter
+ $('filterHospital').innerHTML=
+ '<option value="">All Hospitals</option>'+
+ hospitals.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
+
+ $('filterHospital').value=hospitals.some(h=>h.id===selectedHospital)?selectedHospital:'';
+
+ // Connect filters
+ $('filterYear').onchange=render;
+ $('filterMonth').onchange=render;
+ $('filterHospital').onchange=render;
+ $('filterValve').onchange=render;
+
+ // Apply filters
+ const filteredCases=cases.filter(c=>{
+
+   if($('filterYear').value &&
+      (!c.procedure_date || c.procedure_date.substring(0,4)!==$('filterYear').value))
+      return false;
+
+   if($('filterMonth').value &&
+      (!c.procedure_date || c.procedure_date.substring(5,7)!==$('filterMonth').value))
+      return false;
+
+   if($('filterHospital').value &&
+      c.hospital_id!==$('filterHospital').value)
+      return false;
+
+   if($('filterValve').value &&
+      !(c.valve_device||'').startsWith($('filterValve').value+' - '))
+      return false;
+
+   return true;
+ });
+
+ $('caseCount').textContent=filteredCases.length;
+
  // Monthly TAVI case statistics
-const monthly = {};
+ const monthly={};
 
-cases.forEach(c => {
-  if (!c.procedure_date) return;
-  const month = c.procedure_date.substring(0, 7);
-  monthly[month] = (monthly[month] || 0) + 1;
-});
+ filteredCases.forEach(c=>{
+   if(!c.procedure_date)return;
+   const month=c.procedure_date.substring(0,7);
+   monthly[month]=(monthly[month]||0)+1;
+ });
 
-const months = Object.keys(monthly).sort().slice(-6);
-const maxMonthly = Math.max(1, ...months.map(m => monthly[m]));
+ const months=Object.keys(monthly).sort().slice(-6);
+ const maxMonthly=Math.max(1,...months.map(m=>monthly[m]));
 
-$('monthlyChart').innerHTML = months.length
-  ? months.map(m => `
-    <div style="margin:12px 0">
-      <div>${new Date(m + '-02').toLocaleDateString('en-IN', {
-        month: 'short', year: 'numeric'
-      })} — ${monthly[m]}</div>
-      <div style="background:#e5e7eb;height:12px;border-radius:8px">
-        <div style="background:#2563eb;width:${monthly[m] / maxMonthly * 100}%;height:12px;border-radius:8px"></div>
-      </div>
-    </div>
-  `).join('')
-  : 'No TAVI cases recorded yet.';
+ $('monthlyChart').innerHTML=months.length
+ ? months.map(m=>`
+   <div style="margin:12px 0">
+     <div>${new Date(m+'-02').toLocaleDateString('en-IN',{
+       month:'short',year:'numeric'
+     })} — ${monthly[m]}</div>
+     <div style="background:#e5e7eb;height:12px;border-radius:8px">
+       <div style="background:#2563eb;width:${monthly[m]/maxMonthly*100}%;height:12px;border-radius:8px"></div>
+     </div>
+   </div>
+ `).join('')
+ : 'No TAVI cases recorded yet.';
 
-// Hospital-wise TAVI case statistics
-const hospitalTotals = {};
+ // Hospital-wise TAVI case statistics
+ const hospitalTotals={};
 
-cases.forEach(c => {
-  const name = hospitalName(c.hospital_id) || 'Unknown hospital';
-  hospitalTotals[name] = (hospitalTotals[name] || 0) + 1;
-});
+ filteredCases.forEach(c=>{
+   const name=hospitalName(c.hospital_id)||'Unknown hospital';
+   hospitalTotals[name]=(hospitalTotals[name]||0)+1;
+ });
 
-const hospitalStats = Object.entries(hospitalTotals)
-  .sort((a, b) => b[1] - a[1]);
+ const hospitalStats=Object.entries(hospitalTotals)
+   .sort((a,b)=>b[1]-a[1]);
 
-const maxHospital = Math.max(1, ...hospitalStats.map(x => x[1]));
+ const maxHospital=Math.max(1,...hospitalStats.map(x=>x[1]));
 
-$('hospitalChart').innerHTML = hospitalStats.length
-  ? hospitalStats.map(([name, count]) => `
-    <div style="margin:12px 0">
-      <div>${esc(name)} — ${count}</div>
-      <div style="background:#e5e7eb;height:12px;border-radius:8px">
-        <div style="background:#16a34a;width:${count / maxHospital * 100}%;height:12px;border-radius:8px"></div>
-      </div>
-    </div>
-  `).join('')
-  : 'No hospital-wise cases recorded yet.';
- $('hospitalRows').innerHTML=hospitals.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.area)}</td><td>${esc(x.hospital_type)}</td><td>${esc(x.contact_person)}</td><td><div class="actions"><button class="secondary" onclick="editHospital('${x.id}')">Edit</button><button class="danger" onclick="del('hospitals','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No hospitals added yet.</td></tr>';
- $('doctorRows').innerHTML=doctors.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(x.speciality)}</td><td>${esc(x.contact)}</td><td><div class="actions"><button class="secondary" onclick="editDoctor('${x.id}')">Edit</button><button class="danger" onclick="del('doctors','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="5">No doctors added yet.</td></tr>';
- $('caseRows').innerHTML=cases.map(x=>`<tr><td>${esc(x.case_reference)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7">No cases added yet.</td></tr>';
- const opts='<option value="">Select hospital</option>'+hospitals.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
- $('doctorHospital').innerHTML=opts;$('caseHospital').innerHTML=opts;refreshDoctors();
+ $('hospitalChart').innerHTML=hospitalStats.length
+ ? hospitalStats.map(([name,count])=>`
+   <div style="margin:12px 0">
+     <div>${esc(name)} — ${count}</div>
+     <div style="background:#e5e7eb;height:12px;border-radius:8px">
+       <div style="background:#16a34a;width:${count/maxHospital*100}%;height:12px;border-radius:8px"></div>
+     </div>
+   </div>
+ `).join('')
+ : 'No hospital-wise cases recorded yet.';
+
+ // Hospital table
+ $('hospitalRows').innerHTML=hospitals.map(x=>`
+ <tr><td>${esc(x.name)}</td><td>${esc(x.area)}</td><td>${esc(x.hospital_type)}</td><td>${esc(x.contact_person)}</td><td><div class="actions"><button class="secondary" onclick="editHospital('${x.id}')">Edit</button><button class="danger" onclick="del('hospitals','${x.id}')">Delete</button></div></td></tr>
+ `).join('')||'<tr><td colspan="5">No hospitals added yet.</td></tr>';
+
+ // Doctor table
+ $('doctorRows').innerHTML=doctors.map(x=>`
+ <tr><td>${esc(x.name)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(x.speciality)}</td><td>${esc(x.contact)}</td><td><div class="actions"><button class="secondary" onclick="editDoctor('${x.id}')">Edit</button><button class="danger" onclick="del('doctors','${x.id}')">Delete</button></div></td></tr>
+ `).join('')||'<tr><td colspan="5">No doctors added yet.</td></tr>';
+
+ // TAVI case table
+ $('caseRows').innerHTML=cases.map(x=>`
+ <tr><td>${esc(x.case_reference)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>
+ `).join('')||'<tr><td colspan="7">No cases added yet.</td></tr>';
+
+ // Hospital dropdowns in entry forms
+ const opts='<option value="">Select hospital</option>'+
+ hospitals.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+
+ $('doctorHospital').innerHTML=opts;
+ $('caseHospital').innerHTML=opts;
+ refreshDoctors();
 }
 function refreshDoctors(){const hid=$('caseHospital').value;const list=doctors.filter(x=>!hid||x.hospital_id===hid);$('caseDoctor').innerHTML='<option value="">Select doctor (optional)</option>'+list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
 $('caseHospital').addEventListener('change',refreshDoctors);
