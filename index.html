@@ -116,20 +116,115 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 
 </div>
 <div id="hospitals" class="tab hidden">
-<div class="panel"><h2>Hospital Master</h2><form id="hospitalForm"><input type="hidden" id="hospitalId">
-<div class="grid"><div><label>Hospital name *</label><input id="hospitalName" required></div><div><label>Area</label><input id="hospitalArea"></div><div><label>Hospital type</label><input id="hospitalType" placeholder="Government / Private / Trust"></div><div><label>Contact person</label><input id="hospitalContact"></div></div>
-<label>Address / notes</label><textarea id="hospitalNotes" rows="2"></textarea><button>Save hospital</button> <button type="button" class="secondary" id="cancelHospital">Clear</button></form></div>
-<div class="panel"><div class="tablewrap"><table><thead><tr><th>Hospital</th><th>Area</th><th>Type</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="hospitalRows"></tbody></table></div></div>
+
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center">
+<h2>Hospital Master</h2>
+<button type="button" id="toggleHospitalForm">+ Create Hospital</button>
 </div>
+
+<div id="hospitalFormPanel" class="hidden">
+<div class="panel">
+<form id="hospitalForm">
+<input type="hidden" id="hospitalId">
+
+<div class="grid">
+<div><label>Hospital name *</label><input id="hospitalName" required></div>
+<div><label>Area</label><input id="hospitalArea"></div>
+<div><label>Hospital type</label><input id="hospitalType" placeholder="Government / Private / Trust"></div>
+<div><label>Contact person</label><input id="hospitalContact"></div>
+</div>
+
+<label>Address / notes</label>
+<textarea id="hospitalNotes" rows="2"></textarea>
+
+<button>Save hospital</button>
+<button type="button" class="secondary" id="cancelHospital">Cancel</button>
+</form>
+</div>
+</div>
+
+<div class="panel">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Hospital</th>
+<th>Area</th>
+<th>Type</th>
+<th>Contact</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="hospitalRows"></tbody>
+</table>
+</div>
+</div>
+
 <div id="doctors" class="tab hidden">
-<div class="panel"><h2>Doctor Master</h2><form id="doctorForm"><input type="hidden" id="doctorId">
-<div class="grid"><div><label>Doctor name *</label><input id="doctorName" required></div><div><label>Hospital *</label><select id="doctorHospital" required></select></div><div><label>Speciality</label><input id="doctorSpeciality" placeholder="Interventional Cardiologist"></div><div><label>Contact</label><input id="doctorContact"></div></div>
-<label>Notes</label><textarea id="doctorNotes" rows="2"></textarea><button>Save doctor</button> <button type="button" class="secondary" id="cancelDoctor">Clear</button></form></div>
-<div class="panel"><div class="tablewrap"><table><thead><tr><th>Doctor</th><th>Hospital</th><th>Speciality</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="doctorRows"></tbody></table></div></div>
+
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center">
+<h2>Doctor Master</h2>
+<button type="button" id="toggleDoctorForm">+ Add Doctor</button>
+</div>
+
+<div id="doctorFormPanel" class="hidden">
+<div class="panel">
+<form id="doctorForm">
+<input type="hidden" id="doctorId">
+
+<div class="grid">
+<div><label>Doctor name *</label><input id="doctorName" required></div>
+<div><label>Hospital *</label><select id="doctorHospital" required></select></div>
+<div><label>Speciality</label><input id="doctorSpeciality" placeholder="Interventional Cardiologist"></div>
+<div><label>Contact</label><input id="doctorContact"></div>
+</div>
+
+<label>Notes</label>
+<textarea id="doctorNotes" rows="2"></textarea>
+
+<button>Save doctor</button>
+<button type="button" class="secondary" id="cancelDoctor">Cancel</button>
+</form>
+</div>
+</div>
+
+<div class="panel">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Doctor</th>
+<th>Hospital</th>
+<th>Speciality</th>
+<th>Contact</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="doctorRows"></tbody>
+</table>
+</div>
+</div>
+
 </div>
 <div id="cases" class="tab hidden">
-<div class="panel"><h2>TAVI Case Management</h2><form id="caseForm"><input type="hidden" id="caseId">
-<div class="grid"><div><label>Patient Name *</label><input id="patientName" required placeholder="Enter patient name"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div>
+
+<div class="panel" style="display:flex;justify-content:space-between;align-items:center">
+<h2>TAVI Case Management</h2>
+<button type="button" id="toggleCaseForm">+ Add TAVI Case</button>
+</div>
+
+<div id="caseFormPanel" class="hidden">
+<div class="panel">
+<form id="caseForm">
+<input type="hidden" id="caseId">
+
+<div class="grid">
+<div><label>Patient Name *</label><input id="patientName" required placeholder="Enter patient name"></div>
+<div><label>Procedure date</label><input id="caseDate" type="date"></div>
+<div><label>Hospital *</label><select id="caseHospital" required></select></div>
+<div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div>
+
+<div>
 <label>Valve model</label>
 <select id="caseValveModel">
 <option value="">Select model</option>
@@ -150,9 +245,63 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 </select>
 </div>
 
-<input type="hidden" id="caseValve"><div><label>Access route</label><select id="caseAccess"><option value="">Select</option><option>Transfemoral</option><option>Transaxillary</option><option>Transcarotid</option><option>Other</option></select></div><div><label>Case status</label><select id="caseStatus"><option>Planned</option><option>Completed</option><option>Cancelled</option><option>Postponed</option></select></div><div><label>Outcome</label><input id="caseOutcome" placeholder="Brief non-identifying outcome"></div></div>
-<label>Notes</label><textarea id="caseNotes" rows="2"></textarea><button>Save case</button> <button type="button" class="secondary" id="cancelCase">Clear</button></form></div>
-<div class="panel"><div class="tablewrap"><table><thead><tr><th>Patient Name</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Valve / device</th><th>Status</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div></div>
+<input type="hidden" id="caseValve">
+
+<div>
+<label>Access route</label>
+<select id="caseAccess">
+<option value="">Select</option>
+<option>Transfemoral</option>
+<option>Transaxillary</option>
+<option>Transcarotid</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Case status</label>
+<select id="caseStatus">
+<option>Planned</option>
+<option>Completed</option>
+<option>Cancelled</option>
+<option>Postponed</option>
+</select>
+</div>
+
+<div>
+<label>Outcome</label>
+<input id="caseOutcome" placeholder="Brief non-identifying outcome">
+</div>
+</div>
+
+<label>Notes</label>
+<textarea id="caseNotes" rows="2"></textarea>
+
+<button>Save case</button>
+<button type="button" class="secondary" id="cancelCase">Cancel</button>
+</form>
+</div>
+</div>
+
+<div class="panel">
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Patient Name</th>
+<th>Date</th>
+<th>Hospital</th>
+<th>Doctor</th>
+<th>Valve / device</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="caseRows"></tbody>
+</table>
+</div>
+</div>
+
 </div>
 </section>
 </main>
@@ -305,9 +454,60 @@ function render(){
 function refreshDoctors(){const hid=$('caseHospital').value;const list=doctors.filter(x=>!hid||x.hospital_id===hid);$('caseDoctor').innerHTML='<option value="">Select doctor (optional)</option>'+list.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
 $('caseHospital').addEventListener('change',refreshDoctors);
 function clearForm(id){$(id).reset();$(id.replace('Form','Id')).value=''}
-$('cancelHospital').onclick=()=>clearForm('hospitalForm');$('cancelDoctor').onclick=()=>clearForm('doctorForm');$('cancelCase').onclick=()=>clearForm('caseForm');
-$('hospitalForm').onsubmit=async e=>{e.preventDefault();await save('hospitals',$('hospitalId').value,{name:$('hospitalName').value.trim(),area:$('hospitalArea').value.trim(),hospital_type:$('hospitalType').value.trim(),contact_person:$('hospitalContact').value.trim(),address_notes:$('hospitalNotes').value.trim()});clearForm('hospitalForm')};
-$('doctorForm').onsubmit=async e=>{e.preventDefault();await save('doctors',$('doctorId').value,{name:$('doctorName').value.trim(),hospital_id:$('doctorHospital').value,speciality:$('doctorSpeciality').value.trim(),contact:$('doctorContact').value.trim(),notes:$('doctorNotes').value.trim()});clearForm('doctorForm')};
+$('toggleHospitalForm').onclick=()=>{
+  $('hospitalFormPanel').classList.toggle('hidden');
+};
+
+$('cancelHospital').onclick=()=>{
+  clearForm('hospitalForm');
+  $('hospitalFormPanel').classList.add('hidden');
+};$('toggleDoctorForm').onclick=()=>{
+  $('doctorFormPanel').classList.toggle('hidden');
+};
+
+$('cancelDoctor').onclick=()=>{
+  clearForm('doctorForm');
+  $('doctorFormPanel').classList.add('hidden');
+};$('toggleCaseForm').onclick=()=>{
+  $('caseFormPanel').classList.toggle('hidden');
+};
+
+$('cancelCase').onclick=()=>{
+  clearForm('caseForm');
+  $('caseFormPanel').classList.add('hidden');
+};
+$('hospitalForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const saved=await save('hospitals',$('hospitalId').value,{
+    name:$('hospitalName').value.trim(),
+    area:$('hospitalArea').value.trim(),
+    hospital_type:$('hospitalType').value.trim(),
+    contact_person:$('hospitalContact').value.trim(),
+    address_notes:$('hospitalNotes').value.trim()
+  });
+
+  if(!saved)return;
+
+  clearForm('hospitalForm');
+  $('hospitalFormPanel').classList.add('hidden');
+};
+$('doctorForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const saved=await save('doctors',$('doctorId').value,{
+    name:$('doctorName').value.trim(),
+    hospital_id:$('doctorHospital').value,
+    speciality:$('doctorSpeciality').value.trim(),
+    contact:$('doctorContact').value.trim(),
+    notes:$('doctorNotes').value.trim()
+  });
+
+  if(!saved)return;
+
+  clearForm('doctorForm');
+  $('doctorFormPanel').classList.add('hidden');
+};
 $('caseForm').onsubmit=async e=>{
   e.preventDefault();
 
@@ -321,7 +521,7 @@ $('caseForm').onsubmit=async e=>{
 
   $('caseValve').value=model+' - '+size;
 
-  await save('tavi_cases',$('caseId').value,{
+  const saved=await save('tavi_cases',$('caseId').value,{
     patient_name:$('patientName').value.trim(),
     procedure_date:$('caseDate').value||null,
     hospital_id:$('caseHospital').value,
@@ -333,12 +533,65 @@ $('caseForm').onsubmit=async e=>{
     notes:$('caseNotes').value.trim()
   });
 
+  if(!saved)return;
+
   clearForm('caseForm');
+  $('caseFormPanel').classList.add('hidden');
 };
-async function save(table,id,data){try{let q=sb.from(table);let r;if(id){r=await q.update(data).eq('id',id)}else{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in again.');r=await q.insert({...data,user_id:user.id})}if(r.error)throw r.error;message('Saved successfully.');await load()}catch(e){message(e.message||'Could not save record.',true)}}
+async function save(table,id,data){
+  try{
+    let q=sb.from(table);
+    let r;
+
+    if(id){
+      r=await q.update(data).eq('id',id);
+    }else{
+      const {data:{user}}=await sb.auth.getUser();
+      if(!user)throw new Error('Please sign in again.');
+      r=await q.insert({...data,user_id:user.id});
+    }
+
+    if(r.error)throw r.error;
+
+    message('Saved successfully.');
+    await load();
+
+    return true;
+
+  }catch(e){
+    message(e.message||'Could not save record.',true);
+    return false;
+  }
+}
 window.del=async(table,id)=>{if(!confirm('Delete this record? This cannot be undone.'))return;try{const r=await sb.from(table).delete().eq('id',id);if(r.error)throw r.error;message('Record deleted.');await load()}catch(e){message(e.message,true)}};
-window.editHospital=id=>{const x=hospitals.find(v=>v.id===id);$('hospitalId').value=x.id;$('hospitalName').value=x.name||'';$('hospitalArea').value=x.area||'';$('hospitalType').value=x.hospital_type||'';$('hospitalContact').value=x.contact_person||'';$('hospitalNotes').value=x.address_notes||'';showTab('hospitals')};
-window.editDoctor=id=>{const x=doctors.find(v=>v.id===id);$('doctorId').value=x.id;$('doctorName').value=x.name||'';$('doctorHospital').value=x.hospital_id;$('doctorSpeciality').value=x.speciality||'';$('doctorContact').value=x.contact||'';$('doctorNotes').value=x.notes||'';showTab('doctors')};
+window.editHospital=id=>{
+  const x=hospitals.find(v=>v.id===id);
+
+  $('hospitalId').value=x.id;
+  $('hospitalName').value=x.name||'';
+  $('hospitalArea').value=x.area||'';
+  $('hospitalType').value=x.hospital_type||'';
+  $('hospitalContact').value=x.contact_person||'';
+  $('hospitalNotes').value=x.address_notes||'';
+
+  $('hospitalFormPanel').classList.remove('hidden');
+
+  showTab('hospitals');
+};
+window.editDoctor=id=>{
+  const x=doctors.find(v=>v.id===id);
+
+  $('doctorId').value=x.id;
+  $('doctorName').value=x.name||'';
+  $('doctorHospital').value=x.hospital_id;
+  $('doctorSpeciality').value=x.speciality||'';
+  $('doctorContact').value=x.contact||'';
+  $('doctorNotes').value=x.notes||'';
+
+  $('doctorFormPanel').classList.remove('hidden');
+
+  showTab('doctors');
+};
 window.editCase=id=>{
   const x=cases.find(v=>v.id===id);
 
@@ -361,6 +614,8 @@ window.editCase=id=>{
   $('caseStatus').value=x.case_status||'Planned';
   $('caseOutcome').value=x.outcome||'';
   $('caseNotes').value=x.notes||'';
+
+  $('caseFormPanel').classList.remove('hidden');
 
   showTab('cases');
 };
