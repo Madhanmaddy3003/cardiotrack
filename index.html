@@ -129,7 +129,7 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 </div>
 <div id="cases" class="tab hidden">
 <div class="panel"><h2>TAVI Case Management</h2><form id="caseForm"><input type="hidden" id="caseId">
-<div class="grid"><div><label>Case reference *</label><input id="caseReference" required placeholder="Non-identifying reference"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div>
+<div class="grid"><div><label>Patient Name *</label><input id="patientName" required placeholder="Enter patient name"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div>
 <label>Valve model</label>
 <select id="caseValveModel">
 <option value="">Select model</option>
@@ -152,7 +152,7 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 
 <input type="hidden" id="caseValve"><div><label>Access route</label><select id="caseAccess"><option value="">Select</option><option>Transfemoral</option><option>Transaxillary</option><option>Transcarotid</option><option>Other</option></select></div><div><label>Case status</label><select id="caseStatus"><option>Planned</option><option>Completed</option><option>Cancelled</option><option>Postponed</option></select></div><div><label>Outcome</label><input id="caseOutcome" placeholder="Brief non-identifying outcome"></div></div>
 <label>Notes</label><textarea id="caseNotes" rows="2"></textarea><button>Save case</button> <button type="button" class="secondary" id="cancelCase">Clear</button></form></div>
-<div class="panel"><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Valve / device</th><th>Status</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div></div>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>Patient Name</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Valve / device</th><th>Status</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div></div>
 </div>
 </section>
 </main>
@@ -291,7 +291,7 @@ function render(){
 
  // TAVI case table
  $('caseRows').innerHTML=cases.map(x=>`
- <tr><td>${esc(x.case_reference)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>
+ <tr><td>${esc(x.patient_name)}</td><td>${esc(x.procedure_date)}</td><td>${esc(hospitalName(x.hospital_id))}</td><td>${esc(doctorName(x.doctor_id))}</td><td>${esc(x.valve_device)}</td><td>${esc(x.case_status)}</td><td><div class="actions"><button class="secondary" onclick="editCase('${x.id}')">Edit</button><button class="danger" onclick="del('tavi_cases','${x.id}')">Delete</button></div></td></tr>
  `).join('')||'<tr><td colspan="7">No cases added yet.</td></tr>';
 
  // Hospital dropdowns in entry forms
@@ -322,7 +322,7 @@ $('caseForm').onsubmit=async e=>{
   $('caseValve').value=model+' - '+size;
 
   await save('tavi_cases',$('caseId').value,{
-    case_reference:$('caseReference').value.trim(),
+    patient_name:$('patientName').value.trim(),
     procedure_date:$('caseDate').value||null,
     hospital_id:$('caseHospital').value,
     doctor_id:$('caseDoctor').value||null,
@@ -343,7 +343,7 @@ window.editCase=id=>{
   const x=cases.find(v=>v.id===id);
 
   $('caseId').value=x.id;
-  $('caseReference').value=x.case_reference||'';
+  $('patientName').value=x.patient_name||'';
   $('caseDate').value=x.procedure_date||'';
   $('caseHospital').value=x.hospital_id;
 
