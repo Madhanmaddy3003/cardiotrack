@@ -81,7 +81,28 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 </div>
 <div id="cases" class="tab hidden">
 <div class="panel"><h2>TAVI Case Management</h2><form id="caseForm"><input type="hidden" id="caseId">
-<div class="grid"><div><label>Case reference *</label><input id="caseReference" required placeholder="Non-identifying reference"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div><label>Valve / device</label><input id="caseValve"></div><div><label>Access route</label><select id="caseAccess"><option value="">Select</option><option>Transfemoral</option><option>Transaxillary</option><option>Transcarotid</option><option>Other</option></select></div><div><label>Case status</label><select id="caseStatus"><option>Planned</option><option>Completed</option><option>Cancelled</option><option>Postponed</option></select></div><div><label>Outcome</label><input id="caseOutcome" placeholder="Brief non-identifying outcome"></div></div>
+<div class="grid"><div><label>Case reference *</label><input id="caseReference" required placeholder="Non-identifying reference"></div><div><label>Procedure date</label><input id="caseDate" type="date"></div><div><label>Hospital *</label><select id="caseHospital" required></select></div><div><label>Doctor</label><select id="caseDoctor"><option value="">Select doctor (optional)</option></select></div><div>
+<label>Valve model</label>
+<select id="caseValveModel">
+<option value="">Select model</option>
+<option value="Evolut Pro+">Evolut Pro+</option>
+<option value="Evolut FX">Evolut FX</option>
+<option value="Evolut FX+">Evolut FX+</option>
+</select>
+</div>
+
+<div>
+<label>Valve size</label>
+<select id="caseValveSize">
+<option value="">Select size</option>
+<option value="23 mm">23 mm</option>
+<option value="26 mm">26 mm</option>
+<option value="29 mm">29 mm</option>
+<option value="34 mm">34 mm</option>
+</select>
+</div>
+
+<input type="hidden" id="caseValve"><div><label>Access route</label><select id="caseAccess"><option value="">Select</option><option>Transfemoral</option><option>Transaxillary</option><option>Transcarotid</option><option>Other</option></select></div><div><label>Case status</label><select id="caseStatus"><option>Planned</option><option>Completed</option><option>Cancelled</option><option>Postponed</option></select></div><div><label>Outcome</label><input id="caseOutcome" placeholder="Brief non-identifying outcome"></div></div>
 <label>Notes</label><textarea id="caseNotes" rows="2"></textarea><button>Save case</button> <button type="button" class="secondary" id="cancelCase">Clear</button></form></div>
 <div class="panel"><div class="tablewrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Hospital</th><th>Doctor</th><th>Valve / device</th><th>Status</th><th>Actions</th></tr></thead><tbody id="caseRows"></tbody></table></div></div>
 </div>
@@ -164,12 +185,62 @@ function clearForm(id){$(id).reset();$(id.replace('Form','Id')).value=''}
 $('cancelHospital').onclick=()=>clearForm('hospitalForm');$('cancelDoctor').onclick=()=>clearForm('doctorForm');$('cancelCase').onclick=()=>clearForm('caseForm');
 $('hospitalForm').onsubmit=async e=>{e.preventDefault();await save('hospitals',$('hospitalId').value,{name:$('hospitalName').value.trim(),area:$('hospitalArea').value.trim(),hospital_type:$('hospitalType').value.trim(),contact_person:$('hospitalContact').value.trim(),address_notes:$('hospitalNotes').value.trim()});clearForm('hospitalForm')};
 $('doctorForm').onsubmit=async e=>{e.preventDefault();await save('doctors',$('doctorId').value,{name:$('doctorName').value.trim(),hospital_id:$('doctorHospital').value,speciality:$('doctorSpeciality').value.trim(),contact:$('doctorContact').value.trim(),notes:$('doctorNotes').value.trim()});clearForm('doctorForm')};
-$('caseForm').onsubmit=async e=>{e.preventDefault();await save('tavi_cases',$('caseId').value,{case_reference:$('caseReference').value.trim(),procedure_date:$('caseDate').value||null,hospital_id:$('caseHospital').value,doctor_id:$('caseDoctor').value||null,valve_device:$('caseValve').value.trim(),access_route:$('caseAccess').value,case_status:$('caseStatus').value,outcome:$('caseOutcome').value.trim(),notes:$('caseNotes').value.trim()});clearForm('caseForm')};
+$('caseForm').onsubmit=async e=>{
+  e.preventDefault();
+
+  const model=$('caseValveModel').value;
+  const size=$('caseValveSize').value;
+
+  if(!model || !size){
+    alert('Please select both valve model and valve size.');
+    return;
+  }
+
+  $('caseValve').value=model+' - '+size;
+
+  await save('tavi_cases',$('caseId').value,{
+    case_reference:$('caseReference').value.trim(),
+    procedure_date:$('caseDate').value||null,
+    hospital_id:$('caseHospital').value,
+    doctor_id:$('caseDoctor').value||null,
+    valve_device:$('caseValve').value,
+    access_route:$('caseAccess').value,
+    case_status:$('caseStatus').value,
+    outcome:$('caseOutcome').value.trim(),
+    notes:$('caseNotes').value.trim()
+  });
+
+  clearForm('caseForm');
+};
 async function save(table,id,data){try{let q=sb.from(table);let r;if(id){r=await q.update(data).eq('id',id)}else{const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in again.');r=await q.insert({...data,user_id:user.id})}if(r.error)throw r.error;message('Saved successfully.');await load()}catch(e){message(e.message||'Could not save record.',true)}}
 window.del=async(table,id)=>{if(!confirm('Delete this record? This cannot be undone.'))return;try{const r=await sb.from(table).delete().eq('id',id);if(r.error)throw r.error;message('Record deleted.');await load()}catch(e){message(e.message,true)}};
 window.editHospital=id=>{const x=hospitals.find(v=>v.id===id);$('hospitalId').value=x.id;$('hospitalName').value=x.name||'';$('hospitalArea').value=x.area||'';$('hospitalType').value=x.hospital_type||'';$('hospitalContact').value=x.contact_person||'';$('hospitalNotes').value=x.address_notes||'';showTab('hospitals')};
 window.editDoctor=id=>{const x=doctors.find(v=>v.id===id);$('doctorId').value=x.id;$('doctorName').value=x.name||'';$('doctorHospital').value=x.hospital_id;$('doctorSpeciality').value=x.speciality||'';$('doctorContact').value=x.contact||'';$('doctorNotes').value=x.notes||'';showTab('doctors')};
-window.editCase=id=>{const x=cases.find(v=>v.id===id);$('caseId').value=x.id;$('caseReference').value=x.case_reference||'';$('caseDate').value=x.procedure_date||'';$('caseHospital').value=x.hospital_id;refreshDoctors();$('caseDoctor').value=x.doctor_id||'';$('caseValve').value=x.valve_device||'';$('caseAccess').value=x.access_route||'';$('caseStatus').value=x.case_status||'Planned';$('caseOutcome').value=x.outcome||'';$('caseNotes').value=x.notes||'';showTab('cases')};
+window.editCase=id=>{
+  const x=cases.find(v=>v.id===id);
+
+  $('caseId').value=x.id;
+  $('caseReference').value=x.case_reference||'';
+  $('caseDate').value=x.procedure_date||'';
+  $('caseHospital').value=x.hospital_id;
+
+  refreshDoctors();
+  $('caseDoctor').value=x.doctor_id||'';
+
+  const valve=x.valve_device||'';
+  const match=valve.match(/^(Evolut Pro\+|Evolut FX\+|Evolut FX)\s*-\s*(23 mm|26 mm|29 mm|34 mm)$/);
+
+  $('caseValveModel').value=match?match[1]:'';
+  $('caseValveSize').value=match?match[2]:'';
+  $('caseValve').value=valve;
+
+  $('caseAccess').value=x.access_route||'';
+  $('caseStatus').value=x.case_status||'Planned';
+  $('caseOutcome').value=x.outcome||'';
+  $('caseNotes').value=x.notes||'';
+
+  showTab('cases');
+};
 function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 async function session(){const {data:{session}}=await sb.auth.getSession();if(session){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');try{await load()}catch(e){message(e.message,true)}}}
