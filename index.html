@@ -160,6 +160,8 @@ footer{padding:20px;text-align:center;color:#64748b;font-size:12px}
 </div>
 </div>
 
+</div>
+
 <div id="doctors" class="tab hidden">
 
 <div class="panel" style="display:flex;justify-content:space-between;align-items:center">
@@ -617,7 +619,27 @@ window.editCase=id=>{
 
   showTab('cases');
 };
-function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))}
+function showTab(t){
+  console.log('Selected tab:',t);
+
+  document.querySelectorAll('.tab').forEach(x=>{
+    x.classList.add('hidden');
+  });
+
+  const selected=document.getElementById(t);
+
+  console.log('Selected section:',selected);
+
+  if(selected){
+    selected.classList.remove('hidden');
+  }else{
+    alert('Section not found: '+t);
+  }
+
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===t);
+  });
+}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 async function session(){const {data:{session}}=await sb.auth.getSession();if(session){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');try{await load()}catch(e){message(e.message,true)}}}
 $('loginBtn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message(error.message,true);return}await session()};
